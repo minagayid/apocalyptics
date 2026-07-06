@@ -1,0 +1,6 @@
+# Generated offline site (rebuild with: python3 tools/build_index.py)
+/site/
+
+# Downloaded external archives (gigabytes+; fetched with acquire/download.sh)
+/acquire/downloads/
+/acquire/checksums.sha256
