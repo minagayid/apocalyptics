@@ -1,0 +1,20 @@
+# Editable source list for download.sh
+# One archive per line. Tab-separated: category<TAB>name<TAB>url
+# Lines starting with # are ignored. URLs change over time — update these to
+# the current download links before running download.sh (many are placeholders).
+# Only list content you have the legal right to download and copy.
+#
+# category	name	url
+tier0	wikipedia_en_mini	https://download.kiwix.org/zim/wikipedia/
+tier0	wikibooks_en	https://download.kiwix.org/zim/wikibooks/
+tier0	wiktionary_en	https://download.kiwix.org/zim/wiktionary/
+tier1	medical_wikimed	https://download.kiwix.org/zim/other/
+tier1	where_there_is_no_doctor	https://en.hesperian.org/hhg/Where_There_Is_No_Doctor
+tier1	appropriate_technology	https://download.kiwix.org/zim/other/
+tier1	ifixit_repair	https://download.kiwix.org/zim/ifixit/
+tier2	gutenberg	https://download.kiwix.org/zim/gutenberg/
+tier2	standard_ebooks	https://standardebooks.org/
+tier3	openstax	https://openstax.org/subjects
+tier3	mit_ocw	https://download.kiwix.org/zim/mooc/
+tier3	khan_academy	https://download.kiwix.org/zim/mooc/
+tier4	osm_region_extract	https://download.geofabrik.de/
