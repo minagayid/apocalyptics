@@ -13,9 +13,9 @@ An archive that isn't maintained silently rots. This is the minimum routine to k
 
 | Interval | Action |
 |----------|--------|
-| **Every 6 months** | Power on each digital cache. Run `acquire/verify.sh` to checksum all files. Copy any file that fails verification from a good copy. |
-| **Every 12 months** | Rewrite SSD/flash archives (copy off and back on) to refresh cell charge. Test-read a random sample of optical/tape media. |
-| **Every 2–3 years** | Re-download refreshed external archives (new Wikipedia/Gutenberg snapshots) per `acquire/manifest.md`. Migrate to current media if a format is aging out. |
+| **Every 6 months** | Inspect each digital cache, run `acquire/verify.sh`, and repair failed files from an independent good copy. |
+| **Every 12 months** | Test-read a random sample of optical/tape media and power up a protected reader using a controlled recovery drill. Refresh flash only while it remains supported; never treat it as the sole cold copy. |
+| **Every 2–3 years** | Review exact external source URLs, licenses, versions, and hashes. Re-download current archives and migrate media before readers or formats become difficult to obtain. |
 | **Ongoing** | When you add or correct a note in `library/`, rebuild the site (`tools/build_index.py`) and re-cut the affected caches. |
 
 ## Verification workflow

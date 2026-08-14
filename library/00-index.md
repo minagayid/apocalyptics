@@ -33,22 +33,31 @@ Ongoing care, hygiene, and disease prevention.
 Restore electricity and manage fuel.
 - [Electricity basics and safety](05-energy-and-power/electricity-basics.md)
 - [Renewable and stored power](05-energy-and-power/renewables-and-storage.md)
+- [Energy bootstrap](05-energy-and-power/energy-bootstrap.md)
 
 ## Stage 6 — Communications (`06-communications/`)
 Coordinate locally and reach beyond the horizon.
 - [Radio and messaging](06-communications/radio.md)
+- [Communications bootstrap](06-communications/communications-bootstrap.md)
 
 ## Stage 7 — Tools and manufacturing (`07-tools-and-manufacturing/`)
 Make and repair the things you depend on.
 - [Hand tools and workshop](07-tools-and-manufacturing/hand-tools.md)
 - [Materials and fabrication](07-tools-and-manufacturing/materials-and-fabrication.md)
+- [Manufacturing bootstrap](07-tools-and-manufacturing/manufacturing-bootstrap.md)
+- [Materials selection](07-tools-and-manufacturing/materials-selection.md)
+- [Metrology and quality](07-tools-and-manufacturing/metrology-and-quality.md)
+- [Workshop safety](07-tools-and-manufacturing/workshop-safety.md)
 
 ## Stage 8 — Knowledge and computing (`08-knowledge-and-computing/`)
 Preserve information and bring computing back.
 - [Preserving the archive](08-knowledge-and-computing/preserving-the-archive.md)
 - [Restoring computing](08-knowledge-and-computing/restoring-computing.md)
+- [Software bootstrap](08-knowledge-and-computing/software-bootstrap.md)
+- [Data formats and decoders](08-knowledge-and-computing/data-formats-and-decoders.md)
 
 ## Stage 9 — Rebuilding society (`09-rebuilding-society/`)
 Governance, education, and the long climb back to science and industry.
 - [Community organization](09-rebuilding-society/community-organization.md)
 - [Education and passing it on](09-rebuilding-society/education.md)
+- [Technical education](09-rebuilding-society/technical-education.md)
