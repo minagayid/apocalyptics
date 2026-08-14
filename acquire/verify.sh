@@ -31,7 +31,7 @@ fi
 echo "Verifying files in $DEST against $CHECKSUMS ..."
 echo
 
-if ( cd "$DEST" && sha256sum -c "$CHECKSUMS" ); then
+if ( cd "$DEST" && sha256sum -c "$CHECKSUMS" --strict ); then
   echo
   echo "OK: all files verified. Archive integrity confirmed ($(date +%Y-%m-%d))."
   exit 0

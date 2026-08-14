@@ -7,6 +7,9 @@ This repository is the *seed* of that library. It contains:
 - **Curated written knowledge** (`library/`) — practical, self-contained reference notes organized from immediate survival up through rebuilding industry and computing.
 - **Acquisition manifests and scripts** (`acquire/`) — reproducible instructions and tooling to download large offline archives (Kiwix/ZIM, Project Gutenberg, medical and engineering references) onto durable media.
 - **Physical-storage checklists** (`checklists/`) — what to print, what media to use, how to build shielded caches, and how to distribute them geographically.
+- **Preservation and recovery standards** (`docs/`) — media risk, language bridging, cache design, provenance, validation, and capability dependencies.
+- **Technical recovery chapters** (`library/05-energy-and-power/` through `library/09-rebuilding-society/`) — safe, staged guidance for restoring energy, communications, measurement, manufacturing, computing, and education.
+- **A research paper and release material** (`paper/`) — the architecture, threat model, validation plan, and implementation rationale in citable form.
 - **An offline index builder** (`tools/build_index.py`) — turns the whole library into a static, browsable HTML site that needs no internet, no server, and no database.
 
 ## Design principles
@@ -45,7 +48,13 @@ apocalyptics/
 │   ├── how-to-use.md
 │   ├── threat-model.md
 │   ├── storage-media.md
-│   └── maintenance.md
+│   ├── maintenance.md
+│   ├── preservation-standard.md
+│   ├── media-risk-register.md
+│   ├── language-bridge.md
+│   ├── cache-specification.md
+│   ├── authenticity-and-manifests.md
+│   └── testing-and-validation.md
 ├── library/                   The written knowledge, in reading order
 │   ├── 00-index.md
 │   ├── 01-immediate-survival/
@@ -65,8 +74,9 @@ apocalyptics/
 │   ├── printed-library.md
 │   ├── shielded-storage.md
 │   └── distributed-caches.md
-└── tools/
-    └── build_index.py         Generate the offline HTML site
+├── tools/
+│   └── build_index.py         Generate the offline HTML site
+└── paper/                     Research paper and release metadata
 ```
 
 ## What this is and isn't

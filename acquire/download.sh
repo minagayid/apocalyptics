@@ -6,8 +6,8 @@
 # git repo — they are gigabytes to terabytes. This script fetches them onto a
 # destination drive and records checksums so they can be verified for years.
 #
-# URLs in sources.tsv are pointers/placeholders; catalogs change. Review and
-# update sources.tsv to the exact current download links before a real run.
+# Catalog URLs are pointers. Only rows marked direct are downloaded. Before a
+# real run, replace a catalog row with an exact file URL and record its hash.
 #
 # Usage:
 #   bash download.sh --dry-run           # show what would be fetched, fetch nothing
@@ -53,11 +53,18 @@ echo
 [[ $DRY_RUN -eq 0 ]] && mkdir -p "$DEST"
 
 count=0
-while IFS=$'\t' read -r category name url; do
+downloaded=0
+skipped=0
+while IFS=$'\t' read -r category name url kind format license expected_sha; do
   # skip comments and blank lines
   [[ -z "${category:-}" || "${category:0:1}" == "#" ]] && continue
   [[ -z "${url:-}" ]] && continue
   count=$((count+1))
+  if [[ "${kind:-catalog}" != "direct" ]]; then
+    echo "-- [$category] $name: catalog entry only; pin an exact file URL before downloading"
+    skipped=$((skipped+1))
+    continue
+  fi
   out="$DEST/${category}__${name}"
   if [[ $DRY_RUN -eq 1 ]]; then
     printf '  [%s] %-28s -> %s\n' "$category" "$name" "$url"
@@ -65,10 +72,22 @@ while IFS=$'\t' read -r category name url; do
   fi
   echo ">> [$category] $name"
   echo "   $url -> $out"
-  if DL "$out" "$url"; then
-    echo "   ok"
+  part="$out.part"
+  if DL "$part" "$url"; then
+    if [[ -n "${expected_sha:-}" && "${expected_sha}" != "-" ]]; then
+      actual_sha="$(sha256sum "$part" | awk '{print $1}')"
+      if [[ "$actual_sha" != "$expected_sha" ]]; then
+        echo "   ERROR: expected SHA-256 $expected_sha but got $actual_sha" >&2
+        rm -f "$part"
+        exit 1
+      fi
+    fi
+    mv -f "$part" "$out"
+    downloaded=$((downloaded+1))
+    echo "   verified and installed"
   else
     echo "   WARNING: download failed for $name (check/refresh the URL in sources.tsv)" >&2
+    rm -f "$part"
   fi
 done < "$SOURCES"
 
@@ -79,8 +98,8 @@ if [[ $DRY_RUN -eq 1 ]]; then
   exit 0
 fi
 
-echo "Downloaded $count archive(s) to $DEST."
+echo "Processed $count source row(s): downloaded $downloaded, skipped $skipped."
 echo "Generating checksums -> $CHECKSUMS"
 ( cd "$DEST" && find . -type f ! -name '*.part' -print0 | sort -z \
-    | xargs -0 sha256sum ) > "$CHECKSUMS" 2>/dev/null || true
+    | xargs -0 sha256sum ) > "$CHECKSUMS"
 echo "Done. Verify anytime with: bash verify.sh"
