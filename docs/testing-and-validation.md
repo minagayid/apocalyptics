@@ -4,7 +4,11 @@ The archive should be tested as a recovery system, not merely checked for files.
 
 ## Automated checks
 
+- run `python3 tools/validate_operations.py --json` for structure, source
+  metadata, links, and drill-record contracts;
 - build the offline site from a clean checkout;
+- run a second build with `--incremental` and confirm unchanged pages are
+  reused while the generated index remains readable;
 - verify all internal links and expected pages;
 - run shell syntax checks;
 - run acquisition dry-runs without network writes;

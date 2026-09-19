@@ -9,6 +9,8 @@ Python standard library. This is the "works on a salvaged laptop" reading path.
 
 Usage:
     python3 tools/build_index.py                 # build into ./site
+    python3 tools/build_index.py --incremental   # reuse unchanged pages
+    python3 tools/build_index.py --check         # validate links only
     python3 tools/build_index.py --out /mnt/x    # build into a chosen dir
 
 Design goals: dependency-free, deterministic, and robust to missing tools —
@@ -17,16 +19,21 @@ because it has to run on whatever survives.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
+import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 # Directories of Markdown to include, in reading order.
 CONTENT_DIRS = ["library", "docs", "checklists"]
 EXTRA_FILES = ["README.md", "acquire/manifest.md"]
+BUILDER_VERSION = "2"
+CACHE_FILENAME = ".build-index-cache.json"
 
 
 # --------------------------------------------------------------------------
@@ -234,20 +241,87 @@ def rel_root(depth: int) -> str:
     return "../" * depth if depth else ""
 
 
-def build(out_dir: Path) -> int:
+def _gather_markdown(root: Path = REPO_ROOT) -> list[Path]:
+    """Return source pages in deterministic order, without duplicate paths."""
+    md_files: list[Path] = []
+    seen: set[Path] = set()
+    for d in CONTENT_DIRS:
+        base = root / d
+        if base.is_dir():
+            for path in sorted(base.rglob("*.md")):
+                if path not in seen:
+                    md_files.append(path)
+                    seen.add(path)
+    for f in EXTRA_FILES:
+        path = root / f
+        if path.is_file() and path not in seen:
+            md_files.append(path)
+            seen.add(path)
+    return md_files
+
+
+def validate_sources(md_files: list[Path] | None = None, *, root: Path = REPO_ROOT) -> list[str]:
+    """Validate source-page uniqueness and local Markdown links."""
+    md_files = md_files or _gather_markdown(root)
+    known = {path.resolve() for path in md_files}
+    errors: list[str] = []
+    link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+    for source in md_files:
+        text = source.read_text(encoding="utf-8")
+        for target in link_re.findall(text):
+            target = target.strip().split("#", 1)[0].split("?", 1)[0]
+            if not target or re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+                continue
+            if not target.endswith(".md"):
+                continue
+            candidate = (source.parent / target).resolve()
+            if candidate not in known:
+                errors.append(f"{source.relative_to(root)}: missing Markdown link target {target}")
+    return errors
+
+
+def _digest(text: str) -> str:
+    payload = f"{BUILDER_VERSION}\n{PAGE}\n{text}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _write_text(path: Path, text: str) -> bool:
+    """Write atomically only when content changes; return whether it changed."""
+    if path.is_file():
+        try:
+            if path.read_text(encoding="utf-8") == text:
+                return False
+        except OSError:
+            pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        handle.write(text)
+        temporary = Path(handle.name)
+    os.replace(temporary, path)
+    return True
+
+
+def build(out_dir: Path, *, incremental: bool = False) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     pages: list[tuple[str, Path]] = []  # (title, relative html path)
 
-    # Gather markdown files
-    md_files: list[Path] = []
-    for d in CONTENT_DIRS:
-        base = REPO_ROOT / d
-        if base.is_dir():
-            md_files += sorted(base.rglob("*.md"))
-    for f in EXTRA_FILES:
-        p = REPO_ROOT / f
-        if p.is_file():
-            md_files.append(p)
+    md_files = _gather_markdown()
+    errors = validate_sources(md_files)
+    if errors:
+        raise ValueError("source validation failed:\n" + "\n".join(errors))
+
+    cache_path = out_dir / CACHE_FILENAME
+    old_cache: dict[str, object] = {}
+    if incremental and cache_path.is_file():
+        try:
+            loaded = json.loads(cache_path.read_text(encoding="utf-8"))
+            if loaded.get("builder_version") == BUILDER_VERSION:
+                old_cache = loaded
+        except (OSError, json.JSONDecodeError, AttributeError):
+            old_cache = {}
+    old_pages = old_cache.get("pages", {}) if isinstance(old_cache.get("pages", {}), dict) else {}
+    new_pages: dict[str, str] = {}
+    changed = 0
 
     count = 0
     for src in md_files:
@@ -269,12 +343,18 @@ def build(out_dir: Path) -> int:
             body=body,
         )
         dest = out_dir / rel_html
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(page, encoding="utf-8")
+        digest = _digest(text)
+        new_pages[rel_html.as_posix()] = digest
+        if not incremental or old_pages.get(rel_html.as_posix()) != digest or not dest.is_file():
+            changed += int(_write_text(dest, page))
         pages.append((title, rel_html))
         count += 1
 
     _write_home(out_dir, pages)
+    if incremental:
+        _write_text(cache_path, json.dumps({"builder_version": BUILDER_VERSION, "pages": new_pages}, indent=2) + "\n")
+    if incremental:
+        print(f"Changed {changed} page(s); reused {count - changed} unchanged page(s).")
     return count
 
 
@@ -313,16 +393,29 @@ def _write_home(out_dir: Path, pages: list[tuple[str, Path]]) -> None:
         crumb="",
         body=md_to_html("\n".join(body)),
     )
-    (out_dir / "index.html").write_text(home_html, encoding="utf-8")
+    _write_text(out_dir / "index.html", home_html)
 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Build the offline HTML library.")
     ap.add_argument("--out", default=str(REPO_ROOT / "site"),
                     help="output directory (default: ./site)")
+    ap.add_argument("--incremental", action="store_true",
+                    help="reuse unchanged generated pages using a local content cache")
+    ap.add_argument("--check", action="store_true",
+                    help="validate source links without generating pages")
     args = ap.parse_args(argv)
     out_dir = Path(args.out).resolve()
-    n = build(out_dir)
+    if args.check:
+        md_files = _gather_markdown()
+        errors = validate_sources(md_files)
+        if errors:
+            for error in errors:
+                print(f"ERROR: {error}", file=sys.stderr)
+            return 1
+        print(f"Validated {len(md_files)} Markdown source page(s) and local links.")
+        return 0
+    n = build(out_dir, incremental=args.incremental)
     index = out_dir / "index.html"
     print(f"Built {n} pages into {out_dir}")
     print(f"Open: {index}")

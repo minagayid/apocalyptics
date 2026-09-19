@@ -1,0 +1,15 @@
+{
+  "drill_id": "example-recovery-drill",
+  "status": "planned",
+  "scenario": "Restore one representative archive file without internet access",
+  "scope": "one cache, one protected reader, one independent copy",
+  "owner": "assign-before-drill",
+  "started_at": "2026-09-19T00:00:00Z",
+  "next_review_at": "2027-03-19T00:00:00Z",
+  "observations": [
+    "Replace this example with an observed drill record before claiming readiness"
+  ],
+  "corrective_actions": [
+    "Assign a custodian, record the cache class, and capture measured recovery time"
+  ]
+}

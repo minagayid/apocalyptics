@@ -27,7 +27,7 @@ This repository is the *seed* of that library. It contains:
 ls library/
 
 # 2. Build an offline browsable website from it
-python3 tools/build_index.py          # writes to ./site/index.html
+python3 tools/build_index.py --incremental  # writes to ./site/index.html and reuses unchanged pages
 xdg-open site/index.html              # or open it in any browser, no server needed
 
 # 3. Plan your large offline archives (Wikipedia, Gutenberg, medical refs...)
@@ -78,6 +78,19 @@ apocalyptics/
 │   └── build_index.py         Generate the offline HTML site
 └── paper/                     Research paper and release metadata
 ```
+
+Operational validation is dependency-free and read-only:
+
+```bash
+python3 tools/validate_operations.py --json
+python3 tools/build_index.py --check
+```
+
+The validator checks repository shape, local Markdown links, acquisition
+metadata, and machine-readable recovery-drill records. GitHub Actions runs the
+same checks plus shell syntax checks on every push and pull request. See
+[`docs/operations-lifecycle.md`](docs/operations-lifecycle.md) for readiness,
+recovery targets, and corrective-action expectations.
 
 ## What this is and isn't
 
