@@ -4,6 +4,10 @@
 
 **An offline library for preserving human knowledge and rebuilding capability after a large-scale disruptive event** — a severe geomagnetic storm (Carrington-class), a wide-area grid failure, pandemic, or any scenario where power, communications, and modern supply chains are unavailable for months or years.
 
+![Apocalyptics quick reference showing how to build a local index](docs/previews/quick-reference.jpg)
+
+*Quick reference · Save [the interactive guide](docs/previews/guide.html) and open it locally to copy the example. Follow the setup steps below first.*
+
 ## Build a small offline library
 
 ```mermaid
