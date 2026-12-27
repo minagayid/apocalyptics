@@ -4,6 +4,18 @@
 
 **An offline library for preserving human knowledge and rebuilding capability after a large-scale disruptive event** — a severe geomagnetic storm (Carrington-class), a wide-area grid failure, pandemic, or any scenario where power, communications, and modern supply chains are unavailable for months or years.
 
+## Build a small offline library
+
+```mermaid
+flowchart LR
+    A["Local notes"] --> B["Build index"] --> C["Open library"]
+    C --> D["Check offline"]
+    style A fill:#16324f,stroke:#16324f,color:#fff
+    style C fill:#d1fae5,stroke:#0f766e,color:#134e4a
+```
+
+Run `python3 tools/build_index.py --incremental` from the repository root. Open `site/index.html`, go offline and follow a link to a local note. Use the dry run below to estimate additional downloads.
+
 This repository is the *seed* of that library. It contains:
 
 - **Curated written knowledge** (`library/`) — practical, self-contained reference notes organized from immediate survival up through rebuilding industry and computing.
